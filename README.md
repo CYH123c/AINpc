@@ -2,27 +2,37 @@
 
 用 C# / .NET 8 调用 DeepSeek API 的角色对话 Demo，目标是升级为可接入 Unity 的 AI NPC 服务。
 
-## 当前状态
+## 当前状态（D2）
 
-- Console 程序，system prompt 固定角色（当前角色：麻衣，可替换）
-- API Key 通过环境变量 `DEEPSEEK_API_KEY` 读取
-- `List<object>` 保存短期历史，支持 `reset`
-- `async/await` 调用 DeepSeek `chat/completions`
-- 尚未拆类、无 Web API、无 SQLite、无 NPC 状态和对话摘要
-
-## Week 1 目标
-
-- 拆出 `LlmClient`、`NpcService`、`NpcState`、`ChatMessage`
-- 提供 `POST /api/npc/chat`、`GET /api/npc/state`
-- SQLite 保存 NPC 状态、对话记录和摘要
-- 只带最近 10 条消息；消息超过 20 条后生成 3–5 条事实摘要
-- 加超时、错误处理、日志，并完成 README + 测试记录
+- `AiNpc`：控制台测试客户端
+- `AiNpc.Api`：ASP.NET Core Web API 骨架
+- 已拆分 `LlmClient`、`NpcService`、`NpcState`、`ChatMessage`
+- `ChatMessage` 使用强类型模型，`[JsonPropertyName]` 对齐 DeepSeek JSON 字段
+- `LlmClient` 处理超时、HTTP/解析异常，并在失败时返回兜底回复
+- 当前 API 仅提供 `GET /api/health` 和 Swagger 页面
+- 尚未接入 `/api/npc/chat`、`/api/npc/state`、SQLite 和对话摘要
 
 ## 运行
 
-在 Rider 里直接运行 `AiNpc` 项目。命令行如果找不到 `dotnet`，可用：
+控制台：
 
 ```bash
 export DEEPSEEK_API_KEY="你的 Key"
 ~/.dotnet/dotnet run --project src/AiNpc
 ```
+
+API：
+
+```bash
+~/.dotnet/dotnet run --project src/AiNpc.Api
+```
+
+- Health: `http://localhost:5248/api/health`
+- Swagger: `http://localhost:5248/swagger`
+
+## Week 1 目标
+
+- D2 已完成：拆类 + Web API 骨架 + `/api/health`
+- D3：提供 `POST /api/npc/chat`、`GET /api/npc/state`
+- D4：SQLite 保存 NPC 状态、对话记录
+- D5：最近 10 条消息 + 对话摘要
