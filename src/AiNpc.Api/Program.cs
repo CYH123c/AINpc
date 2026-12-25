@@ -1,3 +1,6 @@
+using AiNpc.Api;
+using AiNpc.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -14,6 +17,35 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+string? apiKey = Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY");
+if (string.IsNullOrWhiteSpace(apiKey))
+{
+    Console.Error.WriteLine("未检测到 DEEPSEEK_API_KEY 环境变量，API 无法启动 NPC 对话。");
+    return;
+}
+
+var llmClinet = new LlmClient(apiKey);
+var npcService = new NpcService(llmClinet);
+
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
+
+app.MapPost("/api/npc/chat", async (ChatRequest request) =>
+    {
+        if (string.IsNullOrWhiteSpace((request.Message)))
+        {
+            return Results.BadRequest(new { error = "message 不能为空" });
+        }   
+        
+        var reply=await npcService.ReplyAsync(request.Message);
+        
+        return Results.Ok(
+            new
+            {
+                reply,
+                state = npcService.State
+            });
+    });
+
+app.MapGet("/api/npc/state", () => Results.Ok(npcService.State));
 
 app.Run();

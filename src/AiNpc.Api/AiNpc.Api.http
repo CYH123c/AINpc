@@ -4,3 +4,17 @@ GET {{AiNpc.Api_HostAddress}}/api/health
 Accept: application/json
 
 ###
+
+GET {{AiNpc.Api_HostAddress}}/api/npc/state
+Accept: application/json
+
+###
+
+POST {{AiNpc.Api_HostAddress}}/api/npc/chat
+Content-Type: application/json
+
+{
+  "message": "你好，麻衣"
+}
+
+###
