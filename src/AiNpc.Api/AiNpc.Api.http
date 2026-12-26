@@ -10,6 +10,17 @@ Accept: application/json
 
 ###
 
+PUT {{AiNpc.Api_HostAddress}}/api/npc/state
+Content-Type: application/json
+
+{
+  "mood": "警惕",
+  "trust": 3,
+  "goal": "巡夜"
+}
+
+###
+
 POST {{AiNpc.Api_HostAddress}}/api/npc/chat
 Content-Type: application/json
 

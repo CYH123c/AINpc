@@ -1,5 +1,7 @@
 using AiNpc.Api;
 using AiNpc.Services;
+using AiNpc.Data;
+using AiNpc.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,14 +26,15 @@ if (string.IsNullOrWhiteSpace(apiKey))
     return;
 }
 
-var llmClinet = new LlmClient(apiKey);
-var npcService = new NpcService(llmClinet);
+var llmClient = new LlmClient(apiKey);
+var store = new NpcStore();
+var npcService = new NpcService(llmClient, store);
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 
 app.MapPost("/api/npc/chat", async (ChatRequest request) =>
     {
-        if (string.IsNullOrWhiteSpace((request.Message)))
+        if (string.IsNullOrWhiteSpace(request.Message))
         {
             return Results.BadRequest(new { error = "message 不能为空" });
         }   
@@ -47,5 +50,11 @@ app.MapPost("/api/npc/chat", async (ChatRequest request) =>
     });
 
 app.MapGet("/api/npc/state", () => Results.Ok(npcService.State));
+
+app.MapPut("/api/npc/state", (NpcState state) =>
+{
+    var updated = npcService.UpdateState(state);
+    return Results.Ok(updated);
+});
 
 app.Run();

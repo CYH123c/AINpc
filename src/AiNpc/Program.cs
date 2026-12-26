@@ -1,4 +1,5 @@
 using AiNpc.Services;
+using AiNpc.Data;
 
 string? apiKey = Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY");
 
@@ -10,7 +11,8 @@ if (string.IsNullOrWhiteSpace(apiKey))
 }
 
 var llmClient = new LlmClient(apiKey);
-var npcService=new NpcService(llmClient);
+var store = new NpcStore();
+var npcService=new NpcService(llmClient,store);
 
 Console.WriteLine("=== 麻衣 ===");
 Console.WriteLine("（输入'exit'退出，输入'reset'重置对话）\n");
